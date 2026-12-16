@@ -27,7 +27,17 @@
       </nav>
       <a href="login.html" class="btn btn-outline btn-nav only-guest" data-i18n="nav.login">دخول</a>
       <a href="signup/client.html" class="btn btn-light btn-nav only-guest" data-i18n="nav.client">للعملاء</a>
+      <a href="login.html" class="profile-nav-btn only-guest" aria-label="Sign in to your profile" title="Sign in to your profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.6 3.1-5.4 7-5.4s6.3 1.8 7 5.4"></path></svg>
+      </a>
+
       <a href="signup/freelancer.html" class="btn btn-dark btn-nav only-guest" data-i18n="nav.join">انضم كمستقل</a>
+      <a href="dashboard.html" class="profile-nav-btn only-user" id="navProfileButton" aria-label="My profile" title="My profile" style="display:none">
+        <img id="navProfileAvatar" alt="" hidden />
+        <span id="navProfileInitial" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.6 3.1-5.4 7-5.4s6.3 1.8 7 5.4"></path></svg>
+        </span>
+      </a>
       <a href="dashboard.html" class="btn btn-dark btn-nav only-user" data-i18n="nav.account" style="display:none">حسابي</a>
       <button class="nav-toggle" id="navToggle" aria-label="القائمة">
         <span></span><span></span><span></span>
@@ -92,8 +102,12 @@
       <div class="workspace-demo" id="workspaceDemo">
         <div class="workspace-glow"></div>
         <div class="workspace-window">
-          <div class="workspace-window-bar">
-            <div class="window-dots"><i></i><i></i><i></i></div>
+          <div class="workspace-window-bar" id="workspaceDragHandle">
+            <div class="window-dots" aria-label="Workspace preview controls">
+              <button class="window-dot window-dot--close" type="button" data-workspace-action="close" aria-label="Close workspace preview" title="Close"></button>
+              <button class="window-dot window-dot--minimize" type="button" data-workspace-action="minimize" aria-label="Minimize workspace preview" title="Minimize"></button>
+              <button class="window-dot window-dot--maximize" type="button" data-workspace-action="maximize" aria-label="Maximize workspace preview" aria-pressed="false" title="Maximize"></button>
+            </div>
             <span data-i18n="workspace.windowTitle">مساحة منجز</span>
             <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false" aria-label="إيقاف الحركة">Ⅱ</button>
           </div>
@@ -112,15 +126,15 @@
               </div>
               <div class="workspace-grid">
                 <article class="workspace-photo workspace-photo--main">
-                  <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" alt="فريق يشتغل معًا">
+                  <img src="img/workspace-team.svg" alt="Illustrated Monjiz product team collaborating around a project board">
                   <div><span>Product team</span><strong>12 members</strong></div>
                 </article>
                 <article class="workspace-photo workspace-photo--small workspace-photo--top">
-                  <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=80" alt="فريق يتواصل ويعمل معًا">
+                  <img src="img/workspace-chat.svg" alt="Illustrated live team chat with message bubbles">
                   <div><span>Live chat</span><strong>Now</strong></div>
                 </article>
                 <article class="workspace-photo workspace-photo--small workspace-photo--bottom">
-                  <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=600&q=80" alt="مكتب تصميم متعاون">
+                  <img src="img/workspace-standup.svg" alt="Illustrated daily standup with a shared task board">
                   <div><span>Design room</span><strong>04:28</strong></div>
                 </article>
               </div>
@@ -132,16 +146,17 @@
           </div>
         </div>
         <div class="floating-card floating-card--task">
-          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=240&q=80" alt="واجهة موقع مكتملة">
+          <img src="img/workspace-launch.svg" alt="Illustrated website launch checklist marked complete">
           <span class="floating-icon">✓</span>
           <div><small data-i18n="workspace.task">المهمة مكتملة</small><strong>Website launch</strong></div>
           <i>Done</i>
         </div>
         <div class="floating-card floating-card--activity">
-          <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=240&q=80" alt="فريق يتجمع لتحديث المشروع">
+          <img src="img/workspace-updates.svg" alt="Illustrated collaboration updates and team avatars">
           <div class="avatar-stack"><span>ع</span><span>م</span><span>س</span></div>
           <div><small data-i18n="workspace.activity">آخر النشاط</small><strong>3 updates received</strong></div>
         </div>
+        <button class="workspace-restore" type="button" hidden>Open workspace preview</button>
       </div>
     </div>
   </section>
@@ -372,6 +387,8 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
   <script src="js/session-nav.js"></script>
