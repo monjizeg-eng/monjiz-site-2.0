@@ -54,6 +54,19 @@
       <p class="auth-alt"><span data-i18n="auth.loginNoAccount">مش عندك حساب؟</span> <a href="signup/freelancer.html" data-i18n="auth.loginSignUpFreelancer">انضم كمستقل</a> · <a href="signup/client.html" data-i18n="auth.loginSignUpClient">سجّل كعميل</a></p>
       <p class="form-note" data-i18n="auth.loginAdminNote">للمشرف: بعد الدخول ستنتقل تلقائيًا للوحة التحكم.</p>
     </form>
+    <div class="auth-card" id="roleChoice" hidden>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">Ù…</span>
+        <span class="brand-text" data-i18n="brand">Ù…Ù†Ø¬Ø² <em>Monjiz</em></span>
+      </a>
+      <div class="auth-head">
+        <h1 data-i18n="auth.chooseRoleTitle">Choose your account type</h1>
+        <p data-i18n="auth.chooseRoleSubtitle">Choose how you want to use Monjiz. You can complete your profile later.</p>
+      </div>
+      <p id="roleChoiceMsg" style="font-size:14px;margin-bottom:12px"></p>
+      <button type="button" id="chooseFreelancer" class="btn btn-dark btn-block" data-i18n="auth.chooseFreelancer">I am a freelancer</button>
+      <button type="button" id="chooseClient" class="btn btn-google btn-block" data-i18n="auth.chooseClient">I am a client</button>
+    </div>
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -63,6 +76,40 @@
   <script>
     const form = document.getElementById("loginForm");
     const msg = document.getElementById("loginMsg");
+    const roleChoice = document.getElementById("roleChoice");
+    const roleChoiceMsg = document.getElementById("roleChoiceMsg");
+    let pendingUser = null;
+    let loginRedirectStarted = false;
+
+    async function createRoleProfile(role, user) {
+      const metadata = user.user_metadata || {};
+      const name = metadata.full_name || metadata.name || (user.email || "").split("@")[0];
+      return role === "freelancer"
+        ? saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: true })
+        : saveClient({ auth_id: user.id, name, company: "", email: user.email || "", interest: "design" });
+    }
+
+    async function selectRole(role) {
+      if (!pendingUser || loginRedirectStarted) return;
+      loginRedirectStarted = true;
+      roleChoiceMsg.style.color = "#555";
+      roleChoiceMsg.textContent = I18N.t("auth.loginRedirecting");
+      document.getElementById("chooseFreelancer").disabled = true;
+      document.getElementById("chooseClient").disabled = true;
+      const result = await createRoleProfile(role, pendingUser);
+      if (!result.ok) {
+        loginRedirectStarted = false;
+        document.getElementById("chooseFreelancer").disabled = false;
+        document.getElementById("chooseClient").disabled = false;
+        roleChoiceMsg.style.color = "#b00020";
+        roleChoiceMsg.textContent = result.error?.message || I18N.t("auth.signupError");
+        return;
+      }
+      location.replace("dashboard.html");
+    }
+
+    document.getElementById("chooseFreelancer").addEventListener("click", () => selectRole("freelancer"));
+    document.getElementById("chooseClient").addEventListener("click", () => selectRole("client"));
 
     document.getElementById("googleLogin").addEventListener("click", async () => {
       msg.textContent = "";
@@ -74,21 +121,26 @@
     });
 
     // Finish OAuth only after Supabase has restored/exchanged the callback session.
-    let loginRedirectStarted = false;
     async function finishLogin(session) {
       const user = session && session.user;
       if (!user || loginRedirectStarted) return;
       loginRedirectStarted = true;
 
-      const role = new URLSearchParams(location.search).get("role");
+      const roleKey = "monjiz.google-signup-role";
+      const role = new URLSearchParams(location.search).get("role") || sessionStorage.getItem(roleKey);
+      sessionStorage.removeItem(roleKey);
+      const existingProfile = (await getFreelancerByAuth(user.id)) || (await getClientByAuth(user.id));
+      if (!existingProfile && role !== "freelancer" && role !== "client") {
+        pendingUser = user;
+        form.hidden = true;
+        roleChoice.hidden = false;
+        loginRedirectStarted = false;
+        return;
+      }
+
       if (role === "freelancer" || role === "client") {
-        const existingProfile = (await getFreelancerByAuth(user.id)) || (await getClientByAuth(user.id));
         if (!existingProfile) {
-          const metadata = user.user_metadata || {};
-          const name = metadata.full_name || metadata.name || (user.email || "").split("@")[0];
-          const result = role === "freelancer"
-            ? await saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: true })
-            : await saveClient({ auth_id: user.id, name, company: "", interest: "design" });
+          const result = await createRoleProfile(role, user);
           if (!result.ok) {
             loginRedirectStarted = false;
             msg.style.color = "#b00020";

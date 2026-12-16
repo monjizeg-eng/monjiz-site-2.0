@@ -32,15 +32,19 @@ async function signIn(email, password) {
   if (!db()) return { error: { message: "Supabase غير متصل" } };
   return db().auth.signInWithPassword({ email, password });
 }
-async function signInWithGoogle() {
+async function signInWithGoogle(roleOverride) {
   if (!db()) return { error: { message: "Supabase unavailable" } };
-  const callback = new URL("login.html", window.location.href);
-  const role = new URLSearchParams(window.location.search).get("role");
-  if (role === "freelancer" || role === "client") callback.searchParams.set("role", role);
-  return db().auth.signInWithOAuth({
+  const callback = new URL("/login.html", window.location.origin);
+  const role = roleOverride || new URLSearchParams(window.location.search).get("role");
+  const roleKey = "monjiz.google-signup-role";
+  if (role === "freelancer" || role === "client") sessionStorage.setItem(roleKey, role);
+  else sessionStorage.removeItem(roleKey);
+  const result = await db().auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: callback.toString() },
   });
+  if (result.error) sessionStorage.removeItem(roleKey);
+  return result;
 }
 async function signOut() {
   if (db()) await db().auth.signOut();

@@ -1,5 +1,16 @@
 /* ===== منجز — معالجة نماذج التسجيل (تُحفظ في Supabase) ===== */
 (function () {
+  document.querySelectorAll("[data-google-role]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const { error } = await signInWithGoogle(button.dataset.googleRole);
+      if (error) {
+        button.disabled = false;
+        alert(error.message || I18N.t("auth.loginError"));
+      }
+    });
+  });
+
   document.querySelectorAll("form.auth-card").forEach((form) => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
