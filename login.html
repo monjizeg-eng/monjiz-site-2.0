@@ -81,12 +81,37 @@
     let pendingUser = null;
     let loginRedirectStarted = false;
 
+    // OAuth returns to this page briefly so Supabase can restore the session.
+    // Hide the login form during that handoff to avoid showing it after Google.
+    const oauthCallbackPending = new URLSearchParams(location.search).has("code");
+    if (oauthCallbackPending) {
+      form.hidden = true;
+      msg.textContent = "Finishing Google sign-in…";
+      msg.setAttribute("role", "status");
+    }
+
     async function createRoleProfile(role, user) {
       const metadata = user.user_metadata || {};
       const name = metadata.full_name || metadata.name || (user.email || "").split("@")[0];
       return role === "freelancer"
         ? saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: true })
         : saveClient({ auth_id: user.id, name, company: "", email: user.email || "", interest: "design" });
+    }
+
+    // Keep Google-provided identity details in sync when an older profile has
+    // an empty name or email. Never replace details the user has already saved.
+    async function fillGoogleIdentity(profile, user, role) {
+      const metadata = user.user_metadata || {};
+      const googleName = metadata.full_name || metadata.name || "";
+      const patch = {};
+      if (!profile.name && googleName) patch.name = googleName;
+      if (!profile.email && user.email) patch.email = user.email;
+      if (role === "freelancer" && !profile.avatar_url && metadata.picture) {
+        patch.avatar_url = metadata.picture;
+      }
+      if (!Object.keys(patch).length) return;
+      if (role === "freelancer") await updateFreelancer(user.id, patch);
+      else await updateClient(user.id, patch);
     }
 
     async function selectRole(role) {
@@ -129,7 +154,9 @@
       const roleKey = "monjiz.google-signup-role";
       const role = new URLSearchParams(location.search).get("role") || sessionStorage.getItem(roleKey);
       sessionStorage.removeItem(roleKey);
-      const existingProfile = (await getFreelancerByAuth(user.id)) || (await getClientByAuth(user.id));
+      const freelancerProfile = await getFreelancerByAuth(user.id);
+      const clientProfile = freelancerProfile ? null : await getClientByAuth(user.id);
+      const existingProfile = freelancerProfile || clientProfile;
       if (!existingProfile && role !== "freelancer" && role !== "client") {
         pendingUser = user;
         form.hidden = true;
@@ -149,6 +176,9 @@
           }
         }
       }
+
+      if (freelancerProfile) await fillGoogleIdentity(freelancerProfile, user, "freelancer");
+      else if (clientProfile) await fillGoogleIdentity(clientProfile, user, "client");
 
       location.replace("dashboard.html");
     }
