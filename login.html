@@ -164,6 +164,21 @@
       const roleKey = "monjiz.google-signup-role";
       const role = new URLSearchParams(location.search).get("role") || sessionStorage.getItem(roleKey);
       sessionStorage.removeItem(roleKey);
+      const { data: accountProfile, error: profileError } = await db()
+        .from("profiles")
+        .select("role,status,deleted_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (profileError) {
+        loginRedirectStarted = false;
+        msg.style.color = "#b00020";
+        msg.textContent = profileError.message || I18N.t("auth.loginError");
+        return;
+      }
+      if (accountProfile?.role === "admin" && accountProfile.status === "approved" && !accountProfile.deleted_at) {
+        location.replace("admin.html");
+        return;
+      }
       const freelancerProfile = await getFreelancerByAuth(user.id);
       const clientProfile = freelancerProfile ? null : await getClientByAuth(user.id);
       const existingProfile = freelancerProfile || clientProfile;
@@ -220,7 +235,7 @@
       } else {
         msg.style.color = "#1a7f37";
         msg.textContent = I18N.t("auth.loginSuccess");
-        setTimeout(() => (location.href = "dashboard.html"), 400);
+        void finishLogin(data.session);
       }
     });
   </script>
