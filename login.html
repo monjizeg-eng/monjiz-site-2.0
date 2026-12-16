@@ -73,25 +73,48 @@
       }
     });
 
-    // If already logged in (incl. after Google redirect), ensure profile + go to dashboard
-    (async () => {
+    // Finish OAuth only after Supabase has restored/exchanged the callback session.
+    let loginRedirectStarted = false;
+    async function finishLogin(session) {
+      const user = session && session.user;
+      if (!user || loginRedirectStarted) return;
+      loginRedirectStarted = true;
+
       const role = new URLSearchParams(location.search).get("role");
-      setTimeout(async () => {
-        const uid = await getUserId();
-        if (!uid) return;
-        if (role) {
-          const hasProfile = (await getFreelancerByAuth(uid)) || (await getClientByAuth(uid));
-          if (!hasProfile) {
-            if (role === "freelancer") {
-              await saveFreelancer({ auth_id: uid, name: "", email: "", niche: "design", approved: true });
-            } else if (role === "client") {
-              await saveClient({ auth_id: uid, name: "", company: "", interest: "design" });
-            }
+      if (role === "freelancer" || role === "client") {
+        const existingProfile = (await getFreelancerByAuth(user.id)) || (await getClientByAuth(user.id));
+        if (!existingProfile) {
+          const metadata = user.user_metadata || {};
+          const name = metadata.full_name || metadata.name || (user.email || "").split("@")[0];
+          const result = role === "freelancer"
+            ? await saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: true })
+            : await saveClient({ auth_id: user.id, name, company: "", interest: "design" });
+          if (!result.ok) {
+            loginRedirectStarted = false;
+            msg.style.color = "#b00020";
+            msg.textContent = result.error?.message || "Google sign-in worked, but profile setup failed. Please contact support.";
+            return;
           }
         }
-        location.href = "dashboard.html";
-      }, 1500);
-    })();
+      }
+
+      location.replace("dashboard.html");
+    }
+
+    const authClient = db();
+    if (authClient) {
+      authClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN" || event === "INITIAL_SESSION") void finishLogin(session);
+      });
+      authClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          msg.style.color = "#b00020";
+          msg.textContent = error.message || I18N.t("auth.loginError");
+          return;
+        }
+        if (data.session) void finishLogin(data.session);
+      });
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
