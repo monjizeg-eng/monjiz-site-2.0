@@ -205,7 +205,7 @@
     state.confirm = kind;
     const labels = {
       suspend: [t("Suspend this account?", "إيقاف هذا الحساب؟"), t("The account will be marked as suspended.", "سيتم إيقاف هذا الحساب." )],
-      delete: [t("Soft delete this account?", "حذف هذا الحساب بشكل مؤقت؟"), t("The profile will be hidden from active account lists and can be restored by an admin.", "سيُخفى الملف من قوائم الحسابات النشطة ويمكن للمشرف استعادته.")]
+      delete: [t("Permanently delete this account?", "حذف هذا الحساب نهائيًا؟"), t("This permanently removes the Auth user, profile, and linked account data. This cannot be undone.", "سيؤدي ذلك إلى حذف مستخدم Auth والملف وبيانات الحساب المرتبطة نهائيًا ولا يمكن التراجع عنه.")]
     }[kind];
     $("confirmTitle").textContent = labels[0];
     $("confirmText").textContent = labels[1];
@@ -217,14 +217,21 @@
     $("confirmBackdrop").hidden = true;
     if (!state.selected || !kind) return;
     try {
-      if (kind === "suspend") await patchProfile({ status: "suspended" });
-      else await patchProfile({ deleted_at: new Date().toISOString() });
-      notify(kind === "suspend" ? t("Account suspended.", "تم إيقاف الحساب.") : t("Account soft deleted.", "تم حذف الحساب مؤقتًا."));
-      if (kind === "delete") closeDrawer();
+      if (kind === "suspend") {
+        await patchProfile({ status: "suspended" });
+        notify(t("Account suspended.", "تم إيقاف الحساب."));
+      } else {
+        const { data, error } = await client().functions.invoke("admin-delete-account", { body: { id: state.selected.id } });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        closeDrawer();
+        state.selected = null;
+        await load();
+        notify(t("Account permanently deleted.", "تم حذف الحساب نهائيًا."));
+      }
     } catch (error) { notify(error.message || t("The action failed.", "تعذر تنفيذ الإجراء."), true); }
     state.confirm = null;
   }
-
   async function moderate(id, status) {
     const profile = state.profiles.find((p) => p.id === id);
     if (!profile) return;
@@ -265,7 +272,7 @@
     $("saveDetails").addEventListener("click", saveDetails);
     $("approveAccount").addEventListener("click", () => state.selected && moderate(state.selected.id, "approved"));
     $("suspendAccount").addEventListener("click", () => askConfirm("suspend"));
-    $("softDeleteAccount").addEventListener("click", () => askConfirm("delete"));
+    $("deleteAccount").addEventListener("click", () => askConfirm("delete"));
     $("cancelConfirm").addEventListener("click", () => { $("confirmBackdrop").hidden = true; state.confirm = null; });
     $("confirmAction").addEventListener("click", confirmAction);
     $("closeDrawer").addEventListener("click", closeDrawer);
