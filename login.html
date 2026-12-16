@@ -93,11 +93,21 @@
     async function createRoleProfile(role, user) {
       const metadata = user.user_metadata || {};
       const name = metadata.full_name || metadata.name || (user.email || "").split("@")[0];
-      return role === "freelancer"
-        ? saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: true })
-        : saveClient({ auth_id: user.id, name, company: "", email: user.email || "", interest: "design" });
+      const specialty = role === "freelancer" ? "design" : "";
+      const company = role === "client" ? "" : specialty;
+      const clientDb = db();
+      const { data: current, error: lookupError } = await clientDb.from("profiles").select("id,role").eq("id", user.id).maybeSingle();
+      if (lookupError) return { ok: false, error: lookupError };
+      if (current && current.role !== role) return { ok: false, error: { message: "This account is already registered with a different role." } };
+      if (!current) {
+        const { error } = await clientDb.from("profiles").insert({ id: user.id, full_name: name, email: user.email || "", avatar_url: metadata.picture || null, role, status: "pending_review", specialty_or_company: company, phone: "" });
+        if (error) return { ok: false, error };
+      }
+      const legacy = role === "freelancer"
+        ? await saveFreelancer({ auth_id: user.id, name, email: user.email || "", niche: "design", approved: false, avatar_url: metadata.picture || null })
+        : await saveClient({ auth_id: user.id, name, company: "", email: user.email || "", interest: "design" });
+      return legacy.ok ? { ok: true } : legacy;
     }
-
     // Keep Google-provided identity details in sync when an older profile has
     // an empty name or email. Never replace details the user has already saved.
     async function fillGoogleIdentity(profile, user, role) {

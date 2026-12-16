@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f1e8" />
+  <title>Admin accounts | Monjiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+  <div id="adminApp" hidden>
+    <header class="admin-topbar">
+      <a class="brand admin-brand" href="index.html" aria-label="Monjiz home">
+        <span class="brand-mark">م</span><span class="brand-text" data-i18n="brand">منجز <em>Monjiz</em></span>
+      </a>
+      <div class="admin-top-actions">
+        <a class="admin-back-link" href="index.html" data-admin-en="Back to site" data-admin-ar="العودة للموقع">العودة للموقع</a>
+        <div class="lang-switch" aria-label="Language"></div>
+        <div class="admin-user-menu">
+          <button class="admin-avatar-button" id="adminMenuButton" aria-expanded="false" aria-haspopup="true" aria-label="Admin menu">
+            <img id="adminAvatar" alt="" hidden /><span id="adminAvatarInitial">م</span><span class="admin-menu-caret">⌄</span>
+          </button>
+          <div class="admin-user-dropdown" id="adminUserDropdown" hidden>
+            <strong id="adminUserName"></strong><small id="adminUserEmail"></small>
+            <button id="adminLogout" data-admin-en="Sign out" data-admin-ar="تسجيل الخروج">تسجيل الخروج</button>
+          </div>
+        </div>
+        <button id="adminSidebarToggle" class="admin-menu-toggle" aria-expanded="false" aria-label="Open navigation">☰</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-heading" data-admin-en="WORKSPACE" data-admin-ar="مساحة العمل">مساحة العمل</div>
+        <button class="admin-nav-item active" data-view="overview"><span>◫</span><span data-admin-en="Overview & pending queue" data-admin-ar="نظرة عامة والطلبات المعلقة">نظرة عامة والطلبات المعلقة</span><b class="nav-pending-count" id="navPendingCount">0</b></button>
+        <button class="admin-nav-item" data-view="accounts"><span>▤</span><span data-admin-en="All accounts" data-admin-ar="كل الحسابات">كل الحسابات</span></button>
+        <button class="admin-nav-item" data-view="freelancers"><span>✳</span><span data-admin-en="Freelancers" data-admin-ar="المستقلون">المستقلون</span></button>
+        <button class="admin-nav-item" data-view="clients"><span>♧</span><span data-admin-en="Clients" data-admin-ar="العملاء">العملاء</span></button>
+        <button class="admin-nav-item" data-view="audit"><span>↗</span><span data-admin-en="Audit log" data-admin-ar="سجل المراجعة">سجل المراجعة</span></button>
+        <div class="admin-sidebar-footer"><span class="admin-sidebar-avatar">M</span><span><strong>Monjiz Admin</strong><small data-admin-en="Account management" data-admin-ar="إدارة الحسابات">إدارة الحسابات</small></span></div>
+      </aside>
+
+      <main class="admin-main">
+        <section class="admin-page-heading">
+          <div><p class="admin-eyebrow" data-admin-en="MONJIZ CONTROL CENTER" data-admin-ar="مركز تحكم منجز">مركز تحكم منجز</p><h1 id="pageTitle" data-admin-en="Overview" data-admin-ar="نظرة عامة">نظرة عامة</h1><p class="admin-page-subtitle" data-admin-en="Review accounts and keep your community healthy." data-admin-ar="راجع الحسابات وحافظ على جودة مجتمع منجز.">راجع الحسابات وحافظ على جودة مجتمع منجز.</p></div>
+          <button class="admin-refresh-button" id="refreshButton"><span>↻</span><span data-admin-en="Refresh data" data-admin-ar="تحديث البيانات">تحديث البيانات</span></button>
+        </section>
+
+        <div class="admin-alert" id="adminAlert" role="status" hidden></div>
+        <section class="admin-kpi-grid" aria-label="Account summary">
+          <article class="admin-kpi"><div class="kpi-icon kpi-pending">◷</div><span data-admin-en="Pending approvals" data-admin-ar="طلبات بانتظار الموافقة">طلبات بانتظار الموافقة</span><strong id="kpiPending">—</strong><small data-admin-en="Need a review" data-admin-ar="تحتاج إلى مراجعة">تحتاج إلى مراجعة</small></article>
+          <article class="admin-kpi"><div class="kpi-icon kpi-freelancer">✳</div><span data-admin-en="Active freelancers" data-admin-ar="المستقلون النشطون">المستقلون النشطون</span><strong id="kpiFreelancers">—</strong><small data-admin-en="Approved accounts" data-admin-ar="حسابات معتمدة">حسابات معتمدة</small></article>
+          <article class="admin-kpi"><div class="kpi-icon kpi-client">♧</div><span data-admin-en="Active clients" data-admin-ar="العملاء النشطون">العملاء النشطون</span><strong id="kpiClients">—</strong><small data-admin-en="Approved accounts" data-admin-ar="حسابات معتمدة">حسابات معتمدة</small></article>
+          <article class="admin-kpi"><div class="kpi-icon kpi-suspended">⊘</div><span data-admin-en="Suspended accounts" data-admin-ar="حسابات موقوفة">حسابات موقوفة</span><strong id="kpiSuspended">—</strong><small data-admin-en="Currently restricted" data-admin-ar="مقيّدة حاليًا">مقيّدة حاليًا</small></article>
+        </section>
+
+        <section class="admin-view" id="overviewView">
+          <div class="admin-section-head"><div><h2 data-admin-en="Priority review queue" data-admin-ar="طلبات تحتاج إلى مراجعة">طلبات تحتاج إلى مراجعة</h2><p data-admin-en="New accounts awaiting your decision" data-admin-ar="حسابات جديدة بانتظار قرارك">حسابات جديدة بانتظار قرارك</p></div><button class="admin-text-button" data-go-view="accounts"><span data-admin-en="View all accounts" data-admin-ar="عرض كل الحسابات">عرض كل الحسابات</span><span>←</span></button></div>
+          <div class="admin-pending-list" id="pendingList"></div>
+          <div class="admin-empty-state" id="pendingEmpty" hidden><span>✓</span><strong data-admin-en="You’re all caught up" data-admin-ar="لا توجد طلبات معلقة">لا توجد طلبات معلقة</strong><p data-admin-en="New account applications will appear here." data-admin-ar="ستظهر طلبات الحسابات الجديدة هنا.">ستظهر طلبات الحسابات الجديدة هنا.</p></div>
+        </section>
+
+        <section class="admin-view" id="accountsView" hidden>
+          <div class="admin-section-head accounts-head"><div><h2 id="accountsHeading" data-admin-en="All accounts" data-admin-ar="كل الحسابات">كل الحسابات</h2><p data-admin-en="Search, filter, and manage Monjiz accounts" data-admin-ar="ابحث وصَفِّر وأدر حسابات منجز">ابحث وصَفِّر وأدر حسابات منجز</p></div><span class="account-total" id="accountTotal">0</span></div>
+          <div class="admin-table-tools">
+            <label class="admin-search"><span>⌕</span><input id="accountSearch" type="search" placeholder="Search name, email, specialty..." data-admin-en-placeholder="Search name, email, specialty..." data-admin-ar-placeholder="ابحث بالاسم أو البريد أو التخصص..." /><kbd>⌘ K</kbd></label>
+            <label class="admin-role-filter"><span data-admin-en="Role" data-admin-ar="الدور">الدور</span><select id="roleFilter"><option value="all" data-admin-en="All roles" data-admin-ar="كل الأدوار">كل الأدوار</option><option value="freelancer" data-admin-en="Freelancer" data-admin-ar="مستقل">مستقل</option><option value="client" data-admin-en="Client" data-admin-ar="عميل">عميل</option><option value="admin" data-admin-en="Admin" data-admin-ar="مدير">مدير</option></select></label>
+          </div>
+          <div class="admin-status-pills" id="statusFilters">
+            <button class="active" data-status="all" data-admin-en="All" data-admin-ar="الكل">الكل</button><button data-status="pending_review" data-admin-en="Pending review" data-admin-ar="بانتظار المراجعة">بانتظار المراجعة</button><button data-status="approved" data-admin-en="Approved" data-admin-ar="معتمد">معتمد</button><button data-status="suspended" data-admin-en="Suspended" data-admin-ar="موقوف">موقوف</button>
+          </div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th data-admin-en="User" data-admin-ar="المستخدم">المستخدم</th><th data-admin-en="Role" data-admin-ar="الدور">الدور</th><th data-admin-en="Specialty / company" data-admin-ar="التخصص / الشركة">التخصص / الشركة</th><th data-admin-en="Joined" data-admin-ar="تاريخ الانضمام">تاريخ الانضمام</th><th data-admin-en="Status" data-admin-ar="الحالة">الحالة</th><th data-admin-en="Actions" data-admin-ar="الإجراءات">الإجراءات</th></tr></thead><tbody id="accountRows"></tbody></table><div class="admin-empty-state table-empty" id="accountsEmpty" hidden><span>⌕</span><strong data-admin-en="No accounts found" data-admin-ar="لم يتم العثور على حسابات">لم يتم العثور على حسابات</strong><p data-admin-en="Try adjusting your search or filters." data-admin-ar="جرّب تعديل البحث أو عوامل التصفية.">جرّب تعديل البحث أو عوامل التصفية.</p></div></div>
+        </section>
+
+        <section class="admin-view" id="auditView" hidden>
+          <div class="admin-section-head"><div><h2 data-admin-en="Audit log" data-admin-ar="سجل المراجعة">سجل المراجعة</h2><p data-admin-en="A record of account moderation and profile changes" data-admin-ar="سجل لمراجعة الحسابات والتغييرات التي أجريت عليها">سجل لمراجعة الحسابات والتغييرات التي أجريت عليها</p></div></div>
+          <div class="admin-audit-list" id="auditList"></div><div class="admin-empty-state" id="auditEmpty" hidden><span>◷</span><strong data-admin-en="No audit events yet" data-admin-ar="لا توجد أحداث مسجلة بعد">لا توجد أحداث مسجلة بعد</strong></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="admin-drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="admin-drawer" id="accountDrawer" aria-labelledby="drawerTitle" aria-modal="true" role="dialog" hidden>
+      <div class="drawer-header"><div><p data-admin-en="ACCOUNT DETAILS" data-admin-ar="تفاصيل الحساب">تفاصيل الحساب</p><h2 id="drawerTitle">—</h2></div><button id="closeDrawer" aria-label="Close details">×</button></div>
+      <div class="drawer-user-card"><div class="drawer-avatar" id="drawerAvatar"></div><div><strong id="drawerName">—</strong><span id="drawerEmail">—</span></div></div>
+      <div class="drawer-fields">
+        <label><span data-admin-en="Full name" data-admin-ar="الاسم الكامل">الاسم الكامل</span><input id="detailName" /></label>
+        <label><span data-admin-en="Email address" data-admin-ar="البريد الإلكتروني">البريد الإلكتروني</span><input id="detailEmail" type="email" /></label>
+        <label><span data-admin-en="New password (optional)" data-admin-ar="كلمة مرور جديدة (اختياري)">New password (optional)</span><input id="detailPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Leave blank to keep current password" data-admin-en-placeholder="Leave blank to keep current password" data-admin-ar-placeholder="اتركها فارغة للإبقاء على كلمة المرور الحالية" /></label>
+        <label><span data-admin-en="Role" data-admin-ar="الدور">الدور</span><select id="detailRole"><option value="client" data-admin-en="Client" data-admin-ar="عميل">عميل</option><option value="freelancer" data-admin-en="Freelancer" data-admin-ar="مستقل">مستقل</option><option value="admin" data-admin-en="Admin" data-admin-ar="مدير">مدير</option></select></label>
+        <label><span data-admin-en="Specialty / company" data-admin-ar="التخصص / الشركة">التخصص / الشركة</span><input id="detailSpecialty" /></label>
+        <label><span data-admin-en="Phone" data-admin-ar="الهاتف">الهاتف</span><input id="detailPhone" /></label>
+        <div class="drawer-readonly"><span data-admin-en="Joined" data-admin-ar="تاريخ الانضمام">تاريخ الانضمام</span><strong id="detailCreated">—</strong></div>
+        <div class="drawer-readonly"><span data-admin-en="Account status" data-admin-ar="حالة الحساب">حالة الحساب</span><span id="detailStatus" class="status-pill">—</span></div>
+        <label class="admin-notes-field"><span data-admin-en="Internal admin notes" data-admin-ar="ملاحظات داخلية للإدارة">ملاحظات داخلية للإدارة</span><textarea id="detailNotes" rows="4" placeholder="Visible to admins only" data-admin-en-placeholder="Visible to admins only" data-admin-ar-placeholder="مرئية للإدارة فقط"></textarea></label>
+        <button class="btn btn-dark btn-block" id="saveDetails" data-admin-en="Save changes" data-admin-ar="حفظ التغييرات">حفظ التغييرات</button>
+        <div class="drawer-moderation-actions"><button class="moderation-approve" id="approveAccount" data-admin-en="Approve account" data-admin-ar="اعتماد الحساب">اعتماد الحساب</button><button class="moderation-suspend" id="suspendAccount" data-admin-en="Suspend account" data-admin-ar="إيقاف الحساب">إيقاف الحساب</button></div>
+        <button class="moderation-delete" id="softDeleteAccount" data-admin-en="Soft delete account" data-admin-ar="حذف الحساب soft delete">حذف الحساب soft delete</button>
+      </div>
+    </aside>
+
+    <div class="admin-modal-backdrop" id="confirmBackdrop" hidden>
+      <section class="admin-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle"><span class="confirm-warning">!</span><h2 id="confirmTitle">Confirm this action</h2><p id="confirmText"></p><div><button id="cancelConfirm" data-admin-en="Cancel" data-admin-ar="إلغاء">إلغاء</button><button id="confirmAction" class="btn btn-dark" data-admin-en="Confirm" data-admin-ar="تأكيد">تأكيد</button></div></section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

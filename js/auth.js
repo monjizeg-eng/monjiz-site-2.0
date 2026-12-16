@@ -28,7 +28,11 @@
 
       const submit = async () => {
         // 1) Create the Supabase Auth account (email + password)
-        const { data: authData, error: authError } = await signUp(data.email, data.password);
+        const displayName = data.name || data.full_name || "";
+        const role = isFreelancer ? "freelancer" : "client";
+        const { data: authData, error: authError } = await signUp(data.email, data.password, {
+          role, full_name: displayName, specialty_or_company: isFreelancer ? (data.niche || "") : (data.company || ""), phone: data.phone || "",
+        });
         if (authError) {
           alert("تعذّر إنشاء الحساب: " + (authError.message || "جرّب مرة أخرى"));
           return;
@@ -47,7 +51,7 @@
             rate: data.rate,
             experience: data.experience,
             bio: data.bio,
-            approved: true,
+            approved: false,
           });
         } else {
           await saveClient({

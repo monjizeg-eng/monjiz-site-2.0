@@ -24,9 +24,9 @@ function db() {
 }
 
 /* ================= AUTH ================= */
-async function signUp(email, password) {
+async function signUp(email, password, metadata = {}) {
   if (!db()) return { error: { message: "Supabase غير متصل" } };
-  return db().auth.signUp({ email, password });
+  return db().auth.signUp({ email, password, options: { data: metadata } });
 }
 async function signIn(email, password) {
   if (!db()) return { error: { message: "Supabase غير متصل" } };
