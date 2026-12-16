@@ -1,7 +1,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const app = $("adminApp");
-  const state = { user: null, profiles: [], audit: [], selected: null, view: "overview", status: "all", role: "all", confirm: null };
+  const state = { user: null, profiles: [], audit: [], selected: null, view: "overview", status: "all", role: "all", confirm: null, realtimeTimer: null };
   const t = (en, ar) => (window.I18N && I18N.current() === "ar" ? ar : en);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const initials = (name) => String(name || "?").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
@@ -280,5 +280,11 @@
     if (!(await guard())) return;
     applyLanguage();
     try { await load(); } catch (error) { notify(error.message || t("Could not load admin data.", "تعذر تحميل بيانات لوحة الإدارة."), true); }
+    client().channel("admin-profile-updates")
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
+        clearTimeout(state.realtimeTimer);
+        state.realtimeTimer = setTimeout(() => load().catch((error) => notify(error.message, true)), 250);
+      })
+      .subscribe();
   });
 })();
