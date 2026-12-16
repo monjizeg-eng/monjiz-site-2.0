@@ -32,6 +32,16 @@ async function signIn(email, password) {
   if (!db()) return { error: { message: "Supabase غير متصل" } };
   return db().auth.signInWithPassword({ email, password });
 }
+async function signInWithGoogle() {
+  if (!db()) return { error: { message: "Supabase unavailable" } };
+  const callback = new URL("login.html", window.location.href);
+  const role = new URLSearchParams(window.location.search).get("role");
+  if (role === "freelancer" || role === "client") callback.searchParams.set("role", role);
+  return db().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: callback.toString() },
+  });
+}
 async function signOut() {
   if (db()) await db().auth.signOut();
 }

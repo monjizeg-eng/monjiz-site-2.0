@@ -59,6 +59,8 @@ em { font-style: normal; }
 .btn-beige { background: var(--beige); color: var(--ink); border-color: var(--beige-2); }
 .btn-nav { padding: 9px 20px; }
 .btn-block { display: block; text-align: center; width: 100%; }
+.btn-google { margin-top: 12px; background: #fff; color: #202124; border: 1px solid #dadce0; }
+.btn-google:hover { background: #f8f9fa; }
 .btn-sm { padding: 8px 16px; font-size: 13.5px; }
 
 /* ===== Navbar ===== */
