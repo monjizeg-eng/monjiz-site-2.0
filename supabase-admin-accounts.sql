@@ -238,3 +238,30 @@ create policy "profiles_admin_manage_clients" on public.clients
 for all to authenticated
 using ((select public.is_monjiz_admin()))
 with check ((select public.is_monjiz_admin()));
+
+-- Keep the public freelancer directory in sync with account moderation.
+create or replace function public.sync_monjiz_freelancer_approval()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.freelancers f
+  set approved = (new.role = 'freelancer' and new.status = 'approved' and new.deleted_at is null)
+  where f.auth_id = new.id
+    and f.approved is distinct from (new.role = 'freelancer' and new.status = 'approved' and new.deleted_at is null);
+  return new;
+end;
+$$;
+drop trigger if exists profiles_sync_freelancer_approval on public.profiles;
+create trigger profiles_sync_freelancer_approval
+after update of role, status, deleted_at on public.profiles
+for each row execute function public.sync_monjiz_freelancer_approval();
+
+update public.freelancers f
+set approved = false
+from public.profiles p
+where p.id = f.auth_id
+  and (p.role <> 'freelancer' or p.status <> 'approved' or p.deleted_at is not null)
+  and f.approved is distinct from false;

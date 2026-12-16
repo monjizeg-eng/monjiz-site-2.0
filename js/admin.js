@@ -160,13 +160,17 @@
 
   async function syncFreelancer(profile) {
     if (profile.role !== "freelancer") {
-      await client().from("freelancers").update({ approved: false }).eq("auth_id", profile.id);
+      const { error } = await client().from("freelancers").update({ approved: false }).eq("auth_id", profile.id);
+      if (error) throw error;
       return;
     }
-    const { data: existing } = await client().from("freelancers").select("id").eq("auth_id", profile.id).maybeSingle();
-    const patch = { auth_id: profile.id, name: profile.full_name || "", email: profile.email || "", phone: profile.phone || "", niche: profile.specialty_or_company || "", approved: profile.status === "approved", avatar_url: profile.avatar_url || null };
-    if (existing) await client().from("freelancers").update(patch).eq("auth_id", profile.id);
-    else await client().from("freelancers").insert(patch);
+    const { data: existing, error: lookupError } = await client().from("freelancers").select("id").eq("auth_id", profile.id).maybeSingle();
+    if (lookupError) throw lookupError;
+    const patch = { auth_id: profile.id, name: profile.full_name || "", email: profile.email || "", phone: profile.phone || "", niche: profile.specialty_or_company || "", approved: profile.status === "approved" && !profile.deleted_at, avatar_url: profile.avatar_url || null };
+    const result = existing
+      ? await client().from("freelancers").update(patch).eq("auth_id", profile.id)
+      : await client().from("freelancers").insert(patch);
+    if (result.error) throw result.error;
   }
 
   async function saveDetails() {
