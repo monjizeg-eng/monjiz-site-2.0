@@ -26,8 +26,9 @@
     </div>
   </header>
 
-  <section class="auth-page">
-    <form class="auth-card" id="freelancerForm" novalidate>
+  <main class="freelancer-signup-page">
+  <section class="auth-page freelancer-signup-main">
+    <form class="auth-card freelancer-signup-card" id="freelancerForm" novalidate>
       <a href="../index.html" class="brand">
         <span class="brand-mark">م</span>
         <span class="brand-text" data-i18n="brand">منجز <em>Monjiz</em></span>
@@ -109,11 +110,11 @@
 
       <button type="submit" class="btn btn-dark btn-block" data-i18n="auth.submitFreelancer">إنشاء حساب المستقل</button>
 
-      <button type="button" class="btn btn-google btn-block" data-google-role="freelancer" data-i18n="auth.signupGoogle">Sign up with Google</button>
-      <p class="auth-alt"><a href="../signup/client.html" data-i18n="auth.switchToC">سجّل كعميل</a></p>
+      <p class="auth-alt freelancer-signup-login"><span data-i18n="auth.loginPrompt">لديك حساب بالفعل؟</span> <a href="../login.html" data-i18n="nav.login">دخول</a></p>
       <p class="form-note" data-i18n="auth.reviewNote">سيتم مراجعة ملفك يدويًا قبل ظهوره في قوائم المستقلين.</p>
     </form>
   </section>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase-config.js"></script>
