@@ -67,7 +67,7 @@ async function isAdmin(uid) {
 }
 async function getFreelancerById(id) {
   if (!db() || !id) return null;
-  const { data } = await db().from("freelancers").select("*").eq("id", id).maybeSingle();
+  const { data } = await db().from("freelancers").select("id,name,niche,skills,bio,rate,experience,portfolio,avatar_url,approved,created_at").eq("id", id).maybeSingle();
   return data || null;
 }
 async function getFreelancerByAuth(uid) {
@@ -162,7 +162,7 @@ async function fetchFreelancers() {
     if (db()) {
       const { data, error } = await db()
         .from("freelancers")
-        .select("*")
+        .select("id,name,niche,skills,bio,rate,experience,portfolio,avatar_url,approved,created_at")
         .eq("approved", true)
         .order("created_at", { ascending: false });
       if (!error && Array.isArray(data)) return data;

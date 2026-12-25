@@ -113,7 +113,7 @@
           <div class="fc-foot">
             <div class="fc-actions">
               <a class="btn btn-outline btn-sm" href="profile.html?id=${esc(f.id)}">${I18N.t("list.view")}</a>
-              <a class="btn btn-dark btn-sm" href="${WHATSAPP}" target="_blank" rel="noopener">${I18N.t("list.contact")}</a>
+              <a class="btn btn-dark btn-sm" href="${WHATSAPP}?text=${encodeURIComponent(isEn ? `Hi Monjiz, I'd like to contact ${f.name}` : `مرحباً منجز، أريد التواصل مع المستقل ${f.name}`)}" target="_blank" rel="noopener">${I18N.t("list.contact")}</a>
             </div>
           </div>
         </div>`;
