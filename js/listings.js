@@ -1,4 +1,4 @@
-/* ===== منجز — عارض قوائم المستقلين (من قاعدة بيانات Supabase) ===== */
+/* ===== منجز — عارض قوائم المستقلين (من قاعدة بيانات Supabase مع معرض صور متحرك) ===== */
 (function () {
   const params = new URLSearchParams(location.search);
   const nicheKey = params.get("niche");
@@ -28,12 +28,28 @@
     });
   }
 
+  function extractImages(portfolio) {
+    if (!Array.isArray(portfolio)) return [];
+    const urls = [];
+    portfolio.forEach((item) => {
+      if (!item) return;
+      if (typeof item.url === "string" && item.url) urls.push(item.url);
+      if (Array.isArray(item.images)) {
+        item.images.forEach((img) => {
+          if (img && typeof img.url === "string" && img.url) urls.push(img.url);
+        });
+      }
+    });
+    return urls;
+  }
+
   // Turn a Supabase row into a display profile
   function profileOf(u) {
     const skills = (u.skills || "")
       .split(/[,،\n]/)
       .map((s) => s.trim())
       .filter(Boolean);
+    const images = extractImages(u.portfolio);
     return {
       id: u.id,
       name: u.name || "؟",
@@ -44,7 +60,7 @@
       bio: u.bio || "",
       rateNum: parseFloat(u.rate) || 0,
       avatar: u.avatar_url || "",
-      thumb: (Array.isArray(u.portfolio) && u.portfolio[0] && (u.portfolio[0].url || (u.portfolio[0].images && u.portfolio[0].images[0] && u.portfolio[0].images[0].url))) || "",
+      images,
       isNew: true,
     };
   }
@@ -54,7 +70,6 @@
     const parts = name.split(/\s+/).filter(Boolean);
     return parts.length > 1 ? parts[0][0] + parts[1][0] : (name[0] || "م");
   }
-  function stars() { return "☆ ☆ ☆ ☆ ☆"; }
   function formatRate(n) {
     if (!n) return I18N.t("list.new");
     return I18N.current() === "ar" ? `من ${n} ج.م` : `from ${n} EGP`;
@@ -78,13 +93,31 @@
     empty.style.display = "none";
     none.style.display = "none";
 
+    const verifiedLabel = I18N.current() === "en" ? "✓ Verified" : "✓ مستقل موثق";
+
     list.forEach((f) => {
       const card = document.createElement("article");
       card.className = "freelancer-card";
-      const thumb = f.thumb ? `<img src="${f.thumb}" alt="" style="width:100%;height:120px;object-fit:contain;object-position:center;border-radius:12px;margin-bottom:12px;border:1px solid var(--line);background:#f7f3eb;padding:6px">` : "";
-      const avatarHtml = f.avatar ? `<img src="${f.avatar}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : initials(f.name);
+
+      const hasImgs = f.images.length > 0;
+      const multi = f.images.length > 1;
+      const carouselHtml = hasImgs
+        ? `
+          <div class="fc-carousel" data-index="0">
+            <img src="${esc(f.images[0])}" alt="${esc(f.name)}" loading="lazy" />
+            ${multi ? `<button type="button" class="fc-carousel-btn fc-carousel-prev" data-dir="-1" aria-label="Previous">&#8249;</button>` : ""}
+            ${multi ? `<button type="button" class="fc-carousel-btn fc-carousel-next" data-dir="1" aria-label="Next">&#8250;</button>` : ""}
+            ${multi ? `<div class="fc-carousel-count">1 / ${f.images.length}</div>` : ""}
+          </div>`
+        : "";
+
+      const avatarSrc = f.avatar || "";
+      const avatarHtml = avatarSrc
+        ? `<img src="${esc(avatarSrc)}" alt="${esc(f.name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center">`
+        : esc(initials(f.name));
+
       card.innerHTML = `
-        ${thumb}
+        ${carouselHtml}
         <div class="profile">
           <div class="profile-avatar">${avatarHtml}</div>
           <div>
@@ -92,16 +125,34 @@
             <div class="profile-role">${f.role}</div>
           </div>
         </div>
-        <div class="rating">${stars()} <i>· ${I18N.t("list.new")}</i></div>
-        <div class="fc-skills">${f.skills.map((s) => `<span class="fc-skill">${esc(s)}</span>`).join("")}</div>
+        <span class="fc-verified">${verifiedLabel}</span>
+        <div class="fc-skills">${f.skills.slice(0, 4).map((s) => `<span class="fc-skill">${esc(s)}</span>`).join("")}</div>
         <p class="fc-bio">${esc(f.bio)}</p>
         <div class="fc-foot">
           <div class="fc-rate">${formatRate(f.rateNum)}</div>
           <div class="fc-actions">
-            <a class="btn btn-outline btn-sm" href="profile.html?id=${f.id}">${I18N.t("list.view")}</a>
+            <a class="btn btn-outline btn-sm" href="profile.html?id=${esc(f.id)}">${I18N.t("list.view")}</a>
             <a class="btn btn-dark btn-sm" href="${WHATSAPP}" target="_blank" rel="noopener">${I18N.t("list.contact")}</a>
           </div>
         </div>`;
+
+      if (multi) {
+        const car = card.querySelector(".fc-carousel");
+        const imgEl = car.querySelector("img");
+        const countEl = car.querySelector(".fc-carousel-count");
+        car.querySelectorAll(".fc-carousel-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const cur = Number(car.dataset.index || 0);
+            const next = (cur + Number(btn.dataset.dir) + f.images.length) % f.images.length;
+            car.dataset.index = String(next);
+            imgEl.src = f.images[next];
+            if (countEl) countEl.textContent = `${next + 1} / ${f.images.length}`;
+          });
+        });
+      }
+
       grid.appendChild(card);
     });
   }
