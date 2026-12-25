@@ -90,8 +90,10 @@
     return parts.length > 1 ? parts[0][0] + parts[1][0] : (name || "م")[0];
   };
 
-  const avatarInner = f.avatar_url
-    ? `<img src="${esc(f.avatar_url)}" alt="${esc(f.name || "")}" />`
+  const firstProfileImg = (validProjects.find((p) => p.images.length) || { images: [] }).images[0];
+  const mainAvatarUrl = f.avatar_url || (firstProfileImg ? firstProfileImg.url : "");
+  const avatarInner = mainAvatarUrl
+    ? `<img src="${esc(mainAvatarUrl)}" alt="${esc(f.name || "")}" />`
     : esc(getInitials(f.name));
 
   const rate = f.rate

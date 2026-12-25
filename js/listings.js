@@ -111,7 +111,7 @@
           </div>`
         : "";
 
-      const avatarSrc = f.avatar || "";
+      const avatarSrc = f.avatar || (hasImgs ? f.images[0] : "");
       const avatarHtml = avatarSrc
         ? `<img src="${esc(avatarSrc)}" alt="${esc(f.name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center">`
         : esc(initials(f.name));
