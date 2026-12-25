@@ -26,12 +26,10 @@
         <div class="lang-switch" aria-label="Language"></div>
       </nav>
       <a href="login.html" class="btn btn-outline btn-nav only-guest" data-i18n="nav.login">دخول</a>
-      <a href="signup/client.html" class="btn btn-light btn-nav only-guest" data-i18n="nav.client">للعملاء</a>
+      <a href="freelancers.html" class="btn btn-dark btn-nav only-guest" data-i18n="nav.browseFreelancers">استعرض المستقلين</a>
       <a href="login.html" class="profile-nav-btn only-guest" aria-label="Sign in to your profile" title="Sign in to your profile">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.6 3.1-5.4 7-5.4s6.3 1.8 7 5.4"></path></svg>
       </a>
-
-      <a href="signup/freelancer.html" class="btn btn-dark btn-nav only-guest" data-i18n="nav.join">انضم كمستقل</a>
       <a href="dashboard.html" class="profile-nav-btn only-user" id="navProfileButton" aria-label="My profile" title="My profile" style="display:none">
         <img id="navProfileAvatar" alt="" hidden />
         <span id="navProfileInitial" aria-hidden="true">
@@ -52,9 +50,9 @@
       <p class="hero-tag" data-i18n="hero.tag">منصة عربية للمحترفين المصريين</p>
       <h1 class="hero-title" data-i18n="hero.title">محترفونا <span>سيتكفلون بالباقي</span></h1>
       <p class="hero-sub" data-i18n="hero.sub">محترفون مصريون موثقون ينجزون لك مهامك بجودة عالية وسرعة فائقة.</p>
-      <div class="hero-actions">
-        <a href="signup/client.html" class="btn btn-light" data-i18n="hero.ctaClient">انشر مهمة — للعملاء</a>
-        <a href="signup/freelancer.html" class="btn btn-ghost" data-i18n="hero.ctaJoin">انضم كمستقل</a>
+      <div class="hero-actions hero-actions--client">
+        <a href="freelancers.html" class="btn btn-light btn-hero-lg" data-i18n="hero.ctaBrowse">استعرض المستقلين الآن</a>
+        <a href="#top-freelancers" class="btn btn-ghost" data-i18n="hero.ctaTop">تعرّف على أبرز ٣ محترفين</a>
       </div>
       <div class="hero-stats">
         <div class="stat"><strong data-i18n="hero.s1n">+٣٠٠</strong><span data-i18n="hero.s1l">محترف موثق</span></div>
@@ -157,6 +155,63 @@
           <div><small data-i18n="workspace.activity">آخر النشاط</small><strong>3 updates received</strong></div>
         </div>
         <button class="workspace-restore" type="button" hidden>Open workspace preview</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOP 3 FREELANCERS ===== -->
+  <section class="top-freelancers-section" id="top-freelancers">
+    <div class="top-fc-banner">
+      <div class="container">
+        <h2 data-i18n="top.title">أفضل ٣ مستقلين في منجز</h2>
+      </div>
+    </div>
+    <div class="container top-fc-wrap">
+      <div class="top-freelancers-grid" id="topFreelancersGrid">
+        <article class="top-fc-card" data-match="zain-eldin" data-slug="zain-eldin" data-niche="design">
+          <div class="top-fc-cover">
+            <img src="img/freelancers/zain-eldin/01.jpg" alt="Zain-Eldin portfolio preview" loading="lazy" />
+          </div>
+          <div class="top-fc-actions">
+            <a class="btn btn-dark btn-block top-fc-view" href="freelancers.html?niche=design" data-i18n="top.viewProfile">عرض الملف</a>
+            <a class="btn btn-dark btn-block top-fc-contact" href="#about" data-name="Zain-Eldin" target="_blank" rel="noopener">تواصل مع Zain-Eldin</a>
+          </div>
+          <div class="top-fc-body">
+            <h3>Zain-Eldin</h3>
+            <p class="top-fc-bio" data-i18n="top.zainBio">مصمم محتوى بصري وحملات إعلانية يصنع هويات قوية تلفت الانتباه وتحقق مبيعات.</p>
+          </div>
+        </article>
+
+        <article class="top-fc-card" data-match="yousef elhamaki" data-slug="yousef-elhamaki" data-niche="web">
+          <div class="top-fc-cover">
+            <img src="img/freelancers/yousef-elhamaki/01.jpg" alt="Yousef Elhamaki portfolio preview" loading="lazy" />
+          </div>
+          <div class="top-fc-actions">
+            <a class="btn btn-dark btn-block top-fc-view" href="freelancers.html?niche=web" data-i18n="top.viewProfile">عرض الملف</a>
+            <a class="btn btn-dark btn-block top-fc-contact" href="#about" data-name="Yousef Elhamaki" target="_blank" rel="noopener">تواصل مع Yousef Elhamaki</a>
+          </div>
+          <div class="top-fc-body">
+            <h3>Yousef Elhamaki</h3>
+            <p class="top-fc-bio" data-i18n="top.yousefBio">مطور مواقع وتطبيقات ويب يبني واجهات عصرية وسريعة مخصصة لنمو أعمالك.</p>
+          </div>
+        </article>
+
+        <article class="top-fc-card" data-match="abdallah atef" data-slug="abdallah-atef" data-niche="design">
+          <div class="top-fc-cover">
+            <img src="img/freelancers/abdallah-atef/01.jpg" alt="AbdAllah Atef portfolio preview" loading="lazy" />
+          </div>
+          <div class="top-fc-actions">
+            <a class="btn btn-dark btn-block top-fc-view" href="freelancers.html?niche=design" data-i18n="top.viewProfile">عرض الملف</a>
+            <a class="btn btn-dark btn-block top-fc-contact" href="#about" data-name="AbdAllah Atef" target="_blank" rel="noopener">تواصل مع AbdAllah Atef</a>
+          </div>
+          <div class="top-fc-body">
+            <h3>AbdAllah Atef</h3>
+            <p class="top-fc-bio" data-i18n="top.abdallahBio">مصمم جرافيك وهويات بصرية يرفع مستوى البراند بتصاميم احترافية وجذابة.</p>
+          </div>
+        </article>
+      </div>
+      <div class="top-fc-cta">
+        <a href="freelancers.html" class="btn btn-dark btn-hero-lg" data-i18n="top.browseAll">استعرض جميع المستقلين</a>
       </div>
     </div>
   </section>
@@ -348,8 +403,8 @@
       <h2 data-i18n="start.title">جاهز تنجز مهامك؟</h2>
       <p data-i18n="start.desc">انضم إلى مئات الشركات المصرية التي تتقدم وتنمو مع منجز.</p>
       <div class="start-actions">
-        <a href="signup/client.html" class="btn btn-light" data-i18n="start.ctaClient">سجّل كعميل — ابدأ الآن</a>
-        <a href="signup/freelancer.html" class="btn btn-ghost" data-i18n="start.ctaJoin">انضم كمستقل</a>
+        <a href="freelancers.html" class="btn btn-light btn-hero-lg" data-i18n="hero.ctaBrowse">استعرض المستقلين الآن</a>
+        <a href="signup/client.html" class="btn btn-ghost" data-i18n="start.ctaClient">سجّل كعميل — ابدأ الآن</a>
       </div>
     </div>
   </section>
@@ -389,6 +444,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
   <script src="js/session-nav.js"></script>

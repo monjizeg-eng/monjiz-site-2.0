@@ -1089,3 +1089,136 @@ select.toolbar-select {
   .freelancer-signup-card { padding: 22px 18px; }
   .freelancer-signup-about { padding: 34px 0 40px; }
 }
+
+/* ===== Client-first Hero CTA & Top 3 Freelancers Showcase ===== */
+.hero-actions--client {
+  align-items: center;
+  gap: 14px;
+}
+.btn-hero-lg {
+  padding: 16px 34px;
+  font-size: 17.5px;
+  font-weight: 900;
+  border-radius: 999px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+  letter-spacing: 0.01em;
+}
+.btn-hero-lg:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
+}
+.top-freelancers-section {
+  background: #fff;
+  padding: 0 0 72px;
+}
+.top-fc-banner {
+  background: #2f2f2f;
+  color: #f4ede1;
+  text-align: center;
+  padding: 36px 20px;
+  margin-bottom: 42px;
+}
+.top-fc-banner h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  color: #f4ede1;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+.top-fc-wrap {
+  max-width: 980px;
+}
+.top-freelancers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+.top-fc-card {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.25s ease;
+}
+.top-fc-card:hover {
+  transform: translateY(-4px);
+}
+.top-fc-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #141414;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+.top-fc-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.top-fc-card:hover .top-fc-cover img {
+  transform: scale(1.03);
+}
+.top-fc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.top-fc-actions .btn {
+  width: 100%;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-fc-actions .btn:hover {
+  background: #111;
+}
+.top-fc-body {
+  padding: 4px 2px 0;
+}
+.top-fc-body h3 {
+  font-size: 24px;
+  font-weight: 900;
+  color: #2f2f2f;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+.top-fc-bio {
+  color: #4a4a4a;
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+.top-fc-cta {
+  text-align: center;
+  margin-top: 44px;
+}
+@media (max-width: 900px) {
+  .top-freelancers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .top-freelancers-grid {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .btn-hero-lg {
+    width: 100%;
+    text-align: center;
+    padding: 15px 24px;
+  }
+}

@@ -26,10 +26,61 @@ const observer = new IntersectionObserver(
   { threshold: 0.12 }
 );
 
-document.querySelectorAll(".service-card, .step, .why-item").forEach((el) => {
+document.querySelectorAll(".service-card, .step, .why-item, .top-fc-card").forEach((el) => {
   el.classList.add("reveal");
   observer.observe(el);
 });
+
+// Wire up Top 3 Freelancers showcase on index.html (live Supabase profile links + Monjiz WhatsApp)
+(async function initTopFreelancers() {
+  const grid = document.getElementById("topFreelancersGrid");
+  if (!grid) return;
+
+  const waBase = typeof WHATSAPP !== "undefined" ? WHATSAPP : "";
+  const isEn = typeof I18N !== "undefined" && I18N.current() === "en";
+
+  const updateContactButtons = () => {
+    const isEnNow = typeof I18N !== "undefined" && I18N.current() === "en";
+    grid.querySelectorAll(".top-fc-contact").forEach((btn) => {
+      const name = btn.dataset.name || "a freelancer";
+      btn.textContent = isEnNow ? `contact ${name}` : `تواصل مع ${name}`;
+      if (!waBase) return;
+      const msg = isEnNow
+        ? `Hi Monjiz, I'd like to hire ${name}`
+        : `مرحباً منجز، أريد التواصل مع المستقل ${name}`;
+      btn.href = `${waBase}?text=${encodeURIComponent(msg)}`;
+    });
+  };
+  updateContactButtons();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".lang-switch button")) setTimeout(updateContactButtons, 30);
+  });
+
+  if (typeof fetchFreelancers !== "function") return;
+  try {
+    const all = await fetchFreelancers();
+    if (!Array.isArray(all) || !all.length) return;
+    grid.querySelectorAll(".top-fc-card").forEach((card) => {
+      const needle = (card.dataset.match || "").toLowerCase();
+      const match = all.find((u) => (u.name || "").toLowerCase().includes(needle));
+      if (!match) return;
+      const viewBtn = card.querySelector(".top-fc-view");
+      if (viewBtn) viewBtn.href = `profile.html?id=${encodeURIComponent(match.id)}`;
+      const skillsWrap = card.querySelector(".top-fc-skills");
+      if (skillsWrap && match.skills) {
+        const list = match.skills.split(/[,،\n]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+        if (list.length) {
+          skillsWrap.innerHTML = list.map((s) => `<span class="fc-skill">${s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</span>`).join("");
+        }
+      }
+      const coverImg = card.querySelector(".top-fc-cover img");
+      if (coverImg && match.portfolio && Array.isArray(match.portfolio)) {
+        const firstImg = match.portfolio.flatMap((p) => (p && Array.isArray(p.images) ? p.images : p && p.url ? [p] : [])).find((i) => i && i.url);
+        if (firstImg && firstImg.url) coverImg.src = firstImg.url;
+      }
+    });
+  } catch (_) {}
+})();
 
 // Animated workspace controls
 const workspaceDemo = document.getElementById("workspaceDemo");
