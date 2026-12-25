@@ -10,4 +10,4 @@ const NICHE_META = {
   ai:        { icon: "⚡", key: "niche.ai" },
 };
 
-const WHATSAPP = "https://wa.me/201556554537";
+const WHATSAPP = "https://wa.me/201108341192";

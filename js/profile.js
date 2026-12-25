@@ -129,7 +129,7 @@
         .join("")}</div>`
     : `<span class="pf-empty">${isEn ? "No recommendations yet." : "لا توجد توصيات حالياً."}</span>`;
 
-  const contactHref = typeof WHATSAPP !== "undefined" ? WHATSAPP : "https://wa.me/201556554537";
+  const contactHref = typeof WHATSAPP !== "undefined" ? WHATSAPP : "https://wa.me/201108341192";
 
   wrap.innerHTML = `
     <div class="pf-head">
