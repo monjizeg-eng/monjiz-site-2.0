@@ -174,10 +174,42 @@
       );
     }
 
+    const OLD_ORDER = [
+      // Visual Content & Design (7)
+      "zain-eldin",
+      "abdallah atef",
+      "eman mohamed",
+      "mahmoud ismat",
+      "safa adel hassan al-anwer",
+      "rana tarik elfeel",
+      "هيثم خليل محمد الشواف",
+      // Website Developers (6)
+      "yousef elhamaki",
+      "donia mostafa",
+      "tarek ahmed",
+      "mohamed eldaly",
+      "mohamed helmy",
+      "ahmed osama",
+      // Business Support & Micro-Tasks (1)
+      "shazli sddig",
+    ];
+    const rankOf = (f) => {
+      const n = (f.name || "").trim().toLowerCase();
+      const idx = OLD_ORDER.findIndex((item) => n.includes(item));
+      return idx === -1 ? OLD_ORDER.length : idx; // new freelancers go last
+    };
+
     const sort = sortSelect.value;
     if (sort === "rate-low") list.sort((a, b) => a.rateNum - b.rateNum);
     else if (sort === "rate-high") list.sort((a, b) => b.rateNum - a.rateNum);
     else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    else if (!niche) {
+      // All category: most portfolio photos first, tie-break by old site order
+      list.sort((a, b) => (b.images.length - a.images.length) || (rankOf(a) - rankOf(b)));
+    } else {
+      // Specific category: old website order, new freelancers last
+      list.sort((a, b) => rankOf(a) - rankOf(b));
+    }
 
     render(list, hasAny);
 
