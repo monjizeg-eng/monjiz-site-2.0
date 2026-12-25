@@ -1163,6 +1163,47 @@ select.toolbar-select {
 .top-fc-card:hover .top-fc-cover img {
   transform: scale(1.03);
 }
+.top-fc-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(10, 10, 10, 0.72);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  z-index: 2;
+}
+.top-fc-btn:hover {
+  background: rgba(10, 10, 10, 0.92);
+  transform: translateY(-50%) scale(1.06);
+}
+.top-fc-prev {
+  left: 10px;
+}
+.top-fc-next {
+  right: 10px;
+}
+.top-fc-count {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(10, 10, 10, 0.75);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  direction: ltr;
+  z-index: 2;
+}
 .top-fc-actions {
   display: flex;
   flex-direction: column;

@@ -31,13 +31,127 @@ document.querySelectorAll(".service-card, .step, .why-item, .top-fc-card").forEa
   observer.observe(el);
 });
 
-// Wire up Top 3 Freelancers showcase on index.html (live Supabase profile links + Monjiz WhatsApp)
+// Wire up Top 3 Freelancers showcase on index.html (carousel + live Supabase profile links + Monjiz WhatsApp)
 (async function initTopFreelancers() {
   const grid = document.getElementById("topFreelancersGrid");
   if (!grid) return;
 
   const waBase = typeof WHATSAPP !== "undefined" ? WHATSAPP : "";
-  const isEn = typeof I18N !== "undefined" && I18N.current() === "en";
+
+  const LOCAL_COUNTS = {
+    "zain-eldin": 38,
+    "yousef-elhamaki": 17,
+    "abdallah-atef": 23,
+  };
+
+  function makeLocalList(slug) {
+    const count = LOCAL_COUNTS[slug] || 0;
+    const out = [];
+    for (let i = 1; i <= count; i++) {
+      out.push(`img/freelancers/${slug}/${String(i).padStart(2, "0")}.jpg`);
+    }
+    return out;
+  }
+
+  function extractPortfolioUrls(portfolio) {
+    if (!Array.isArray(portfolio)) return [];
+    const urls = [];
+    portfolio.forEach((item) => {
+      if (!item) return;
+      if (typeof item.url === "string" && item.url) urls.push(item.url);
+      if (Array.isArray(item.images)) {
+        item.images.forEach((img) => {
+          if (img && typeof img.url === "string" && img.url) urls.push(img.url);
+        });
+      }
+    });
+    return urls;
+  }
+
+  function attachCarousel(card, initialUrls) {
+    const cover = card.querySelector(".top-fc-cover");
+    const imgEl = cover && cover.querySelector("img");
+    if (!cover || !imgEl) return null;
+
+    let urls = initialUrls.length ? initialUrls : [imgEl.src];
+    let idx = 0;
+
+    let prevBtn = cover.querySelector(".top-fc-prev");
+    let nextBtn = cover.querySelector(".top-fc-next");
+    let countEl = cover.querySelector(".top-fc-count");
+
+    if (!prevBtn) {
+      prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "top-fc-btn top-fc-prev";
+      prevBtn.setAttribute("aria-label", "Previous project photo");
+      prevBtn.innerHTML = "&#8249;";
+      cover.appendChild(prevBtn);
+    }
+    if (!nextBtn) {
+      nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "top-fc-btn top-fc-next";
+      nextBtn.setAttribute("aria-label", "Next project photo");
+      nextBtn.innerHTML = "&#8250;";
+      cover.appendChild(nextBtn);
+    }
+    if (!countEl) {
+      countEl = document.createElement("div");
+      countEl.className = "top-fc-count";
+      cover.appendChild(countEl);
+    }
+
+    const render = () => {
+      const multi = urls.length > 1;
+      prevBtn.hidden = !multi;
+      nextBtn.hidden = !multi;
+      countEl.hidden = !multi;
+      imgEl.src = urls[idx];
+      countEl.textContent = `${idx + 1} / ${urls.length}`;
+    };
+
+    const step = (dir) => {
+      if (urls.length <= 1) return;
+      idx = (idx + dir + urls.length) % urls.length;
+      render();
+    };
+
+    prevBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      step(-1);
+    });
+    nextBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      step(1);
+    });
+
+    imgEl.style.cursor = "pointer";
+    imgEl.addEventListener("click", () => {
+      const viewBtn = card.querySelector(".top-fc-view");
+      if (viewBtn && viewBtn.href) location.href = viewBtn.href;
+    });
+
+    let startX = null;
+    cover.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    cover.addEventListener("touchend", (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 35) step(dx < 0 ? 1 : -1);
+      startX = null;
+    }, { passive: true });
+
+    render();
+
+    return (newUrls) => {
+      if (!Array.isArray(newUrls) || !newUrls.length) return;
+      urls = newUrls;
+      idx = 0;
+      render();
+    };
+  }
 
   const updateContactButtons = () => {
     const isEnNow = typeof I18N !== "undefined" && I18N.current() === "en";
@@ -56,6 +170,14 @@ document.querySelectorAll(".service-card, .step, .why-item, .top-fc-card").forEa
     if (e.target.closest(".lang-switch button")) setTimeout(updateContactButtons, 30);
   });
 
+  // Immediately initialize carousels using local portfolio images
+  const updaters = new Map();
+  grid.querySelectorAll(".top-fc-card").forEach((card) => {
+    const slug = card.dataset.slug || "";
+    const updater = attachCarousel(card, makeLocalList(slug));
+    if (updater) updaters.set(card, updater);
+  });
+
   if (typeof fetchFreelancers !== "function") return;
   try {
     const all = await fetchFreelancers();
@@ -66,18 +188,9 @@ document.querySelectorAll(".service-card, .step, .why-item, .top-fc-card").forEa
       if (!match) return;
       const viewBtn = card.querySelector(".top-fc-view");
       if (viewBtn) viewBtn.href = `profile.html?id=${encodeURIComponent(match.id)}`;
-      const skillsWrap = card.querySelector(".top-fc-skills");
-      if (skillsWrap && match.skills) {
-        const list = match.skills.split(/[,،\n]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
-        if (list.length) {
-          skillsWrap.innerHTML = list.map((s) => `<span class="fc-skill">${s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</span>`).join("");
-        }
-      }
-      const coverImg = card.querySelector(".top-fc-cover img");
-      if (coverImg && match.portfolio && Array.isArray(match.portfolio)) {
-        const firstImg = match.portfolio.flatMap((p) => (p && Array.isArray(p.images) ? p.images : p && p.url ? [p] : [])).find((i) => i && i.url);
-        if (firstImg && firstImg.url) coverImg.src = firstImg.url;
-      }
+      const liveUrls = extractPortfolioUrls(match.portfolio);
+      const updater = updaters.get(card);
+      if (updater && liveUrls.length) updater(liveUrls);
     });
   } catch (_) {}
 })();
