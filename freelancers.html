@@ -9,16 +9,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
+    /* Old-site-inspired showcase card layout (no avatar circle on browse screen; project carousel leads) */
+    .freelancer-grid {
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 24px;
+    }
+    .freelancer-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .freelancer-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(0,0,0,.08);
+    }
     .fc-carousel {
       position: relative;
       width: 100%;
-      height: 190px;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      border: 1px solid var(--line);
+      height: 225px;
       background: #f5f0e6;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
       user-select: none;
+    }
+    .fc-carousel.fc-carousel-empty {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      background: linear-gradient(145deg, #f6f1e7, #ece3d2);
     }
     .fc-carousel img {
       width: 100%;
@@ -26,60 +51,115 @@
       object-fit: cover;
       object-position: center;
       display: block;
+      cursor: pointer;
     }
     .fc-carousel-btn {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid rgba(0,0,0,.1);
-      background: rgba(255,255,255,.92);
+      background: rgba(255,255,255,.94);
       color: #111;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0,0,0,.14);
+      box-shadow: 0 3px 12px rgba(0,0,0,.18);
       z-index: 2;
       transition: background .15s ease, transform .15s ease;
     }
-    .fc-carousel-btn:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
-    .fc-carousel-prev { left: 8px; }
-    .fc-carousel-next { right: 8px; }
+    .fc-carousel-btn:hover { background: #fff; transform: translateY(-50%) scale(1.07); }
+    .fc-carousel-prev { left: 10px; }
+    .fc-carousel-next { right: 10px; }
     .fc-carousel-count {
       position: absolute;
-      bottom: 8px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0,0,0,.62);
+      background: rgba(0,0,0,.64);
       color: #fff;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       pointer-events: none;
     }
+    .fc-body {
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .fc-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .fc-body .profile-name {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .fc-body .profile-role {
+      font-size: 13.5px;
+      color: var(--brown);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
     .fc-verified {
-      display: inline-block;
-      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      font-size: 11px;
       font-weight: 700;
       color: #1d6b3f;
       background: #e9f7ee;
       border: 1px solid #c5ebd3;
       border-radius: 999px;
-      padding: 2px 9px;
-      margin-bottom: 8px;
+      padding: 3px 9px;
+      flex-shrink: 0;
     }
     .fc-bio {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0 0 12px;
       white-space: pre-line;
       unicode-bidi: plaintext;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .fc-skills {
+      margin-bottom: 14px;
+    }
+    .fc-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fc-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .fc-actions .btn {
+      flex: 1;
+      text-align: center;
+      justify-content: center;
     }
   </style>
 </head>

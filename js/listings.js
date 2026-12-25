@@ -1,4 +1,4 @@
-/* ===== منجز — عارض قوائم المستقلين (من قاعدة بيانات Supabase مع معرض صور متحرك) ===== */
+/* ===== منجز — عارض قوائم المستقلين (تصميم عرض المشاريع بدون صورة شخصية على البطاقة) ===== */
 (function () {
   const params = new URLSearchParams(location.search);
   const nicheKey = params.get("niche");
@@ -54,26 +54,13 @@
       id: u.id,
       name: u.name || "؟",
       role: u.niche && NICHE_META[u.niche] ? I18N.t(NICHE_META[u.niche].key) : I18N.t("niche.all"),
-      rating: 0,
-      jobs: 0,
       skills: skills.length ? skills : [I18N.t("list.new")],
       bio: u.bio || "",
       rateNum: parseFloat(u.rate) || 0,
-      avatar: u.avatar_url || "",
       images,
-      isNew: true,
     };
   }
 
-  // --- Render helpers ---
-  function initials(name) {
-    const parts = name.split(/\s+/).filter(Boolean);
-    return parts.length > 1 ? parts[0][0] + parts[1][0] : (name[0] || "م");
-  }
-  function formatRate(n) {
-    if (!n) return I18N.t("list.new");
-    return I18N.current() === "ar" ? `من ${n} ج.م` : `from ${n} EGP`;
-  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -93,7 +80,9 @@
     empty.style.display = "none";
     none.style.display = "none";
 
-    const verifiedLabel = I18N.current() === "en" ? "✓ Verified" : "✓ مستقل موثق";
+    const isEn = I18N.current() === "en";
+    const verifiedLabel = isEn ? "✓ Verified" : "✓ موثق";
+    const noPhotosLabel = isEn ? "Projects coming soon" : "الأعمال قريباً";
 
     list.forEach((f) => {
       const card = document.createElement("article");
@@ -109,48 +98,61 @@
             ${multi ? `<button type="button" class="fc-carousel-btn fc-carousel-next" data-dir="1" aria-label="Next">&#8250;</button>` : ""}
             ${multi ? `<div class="fc-carousel-count">1 / ${f.images.length}</div>` : ""}
           </div>`
-        : "";
-
-      const avatarSrc = f.avatar || (hasImgs ? f.images[0] : "");
-      const avatarHtml = avatarSrc
-        ? `<img src="${esc(avatarSrc)}" alt="${esc(f.name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center">`
-        : esc(initials(f.name));
+        : `<div class="fc-carousel fc-carousel-empty">${noPhotosLabel}</div>`;
 
       card.innerHTML = `
         ${carouselHtml}
-        <div class="profile">
-          <div class="profile-avatar">${avatarHtml}</div>
-          <div>
+        <div class="fc-body">
+          <div class="fc-head-row">
             <div class="profile-name">${esc(f.name)}</div>
-            <div class="profile-role">${f.role}</div>
+            <span class="fc-verified">${verifiedLabel}</span>
           </div>
-        </div>
-        <span class="fc-verified">${verifiedLabel}</span>
-        <div class="fc-skills">${f.skills.slice(0, 4).map((s) => `<span class="fc-skill">${esc(s)}</span>`).join("")}</div>
-        <p class="fc-bio">${esc(f.bio)}</p>
-        <div class="fc-foot">
-          <div class="fc-rate">${formatRate(f.rateNum)}</div>
-          <div class="fc-actions">
-            <a class="btn btn-outline btn-sm" href="profile.html?id=${esc(f.id)}">${I18N.t("list.view")}</a>
-            <a class="btn btn-dark btn-sm" href="${WHATSAPP}" target="_blank" rel="noopener">${I18N.t("list.contact")}</a>
+          <div class="profile-role">${f.role}</div>
+          <p class="fc-bio">${esc(f.bio)}</p>
+          <div class="fc-skills">${f.skills.slice(0, 4).map((s) => `<span class="fc-skill">${esc(s)}</span>`).join("")}</div>
+          <div class="fc-foot">
+            <div class="fc-actions">
+              <a class="btn btn-outline btn-sm" href="profile.html?id=${esc(f.id)}">${I18N.t("list.view")}</a>
+              <a class="btn btn-dark btn-sm" href="${WHATSAPP}" target="_blank" rel="noopener">${I18N.t("list.contact")}</a>
+            </div>
           </div>
         </div>`;
 
-      if (multi) {
+      if (hasImgs) {
         const car = card.querySelector(".fc-carousel");
         const imgEl = car.querySelector("img");
-        const countEl = car.querySelector(".fc-carousel-count");
-        car.querySelectorAll(".fc-carousel-btn").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
+        imgEl.addEventListener("click", () => {
+          location.href = `profile.html?id=${encodeURIComponent(f.id)}`;
+        });
+
+        if (multi) {
+          const countEl = car.querySelector(".fc-carousel-count");
+          const step = (dir) => {
             const cur = Number(car.dataset.index || 0);
-            const next = (cur + Number(btn.dataset.dir) + f.images.length) % f.images.length;
+            const next = (cur + dir + f.images.length) % f.images.length;
             car.dataset.index = String(next);
             imgEl.src = f.images[next];
             if (countEl) countEl.textContent = `${next + 1} / ${f.images.length}`;
+          };
+
+          car.querySelectorAll(".fc-carousel-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              step(Number(btn.dataset.dir));
+            });
           });
-        });
+
+          // Touch swipe support on mobile
+          let startX = null;
+          car.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+          car.addEventListener("touchend", (e) => {
+            if (startX === null) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 35) step(dx < 0 ? 1 : -1);
+            startX = null;
+          }, { passive: true });
+        }
       }
 
       grid.appendChild(card);
